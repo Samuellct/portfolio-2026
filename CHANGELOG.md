@@ -5,6 +5,13 @@ Toutes les modifications notables apportées à ce projet sont documentées dans
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 et ce projet respecte les règles du [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.10.4](https://github.com/Samuellct/portfolio-2026/compare/v5.10.3...v5.10.4) (2026-12-29)
+
+### Corrigé
+
+* **about:** open links and lists on the first click while a section is pinned ([8fdf3f2](https://github.com/Samuellct/portfolio-2026/commit/8fdf3f28919bbf838c1cd9e8a624c24e3064ac14))
+* **about:** reveal the last block in order and keep the bar folded ([ef8ab7b](https://github.com/Samuellct/portfolio-2026/commit/ef8ab7bf1354d16f0f3591e97fb5832afd188ce1))
+
 ## [5.10.3](https://github.com/Samuellct/portfolio-2026/compare/v5.10.2...v5.10.3) (2026-12-29)
 
 ### Corrigé
