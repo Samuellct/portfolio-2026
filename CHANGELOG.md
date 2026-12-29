@@ -5,6 +5,17 @@ Toutes les modifications notables apportées à ce projet sont documentées dans
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 et ce projet respecte les règles du [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.10.0](https://github.com/Samuellct/portfolio-2026/compare/v5.9.1...v5.10.0) (2026-12-29)
+
+### Ajouté
+
+* **projects:** add Odalo and Paceward, update AlpineRoute, archive TimePredict ([a639be9](https://github.com/Samuellct/portfolio-2026/commit/a639be9306971661a516aa91868035a955a09442))
+
+### Modifié
+
+* **deps:** update cross-spawn to 7.1.2 ([60c56c1](https://github.com/Samuellct/portfolio-2026/commit/60c56c1e982b9443f55694af676f802edacf8380))
+* **deps:** upgrade Next.js to 16.4.6 ([06c4f06](https://github.com/Samuellct/portfolio-2026/commit/06c4f0613853ceeb566e817ad4e7bedc8cc6f5a3))
+
 ## V6 roadmap: versions 5.0.1 to 5.9.1 (2026-10-13 to 2026-10-21)
 
 The sixth roadmap came out of the audit of 2026-10-13. Its versions follow below this note; later versions sit above it.
