@@ -1,0 +1,48 @@
+name: Advisory watch
+
+# Next.js and OpenNext publish advisories in their own repositories first. Those
+# can stay out of the GitHub Advisory Database and OSV, so neither Dependabot
+# alerts nor `npm audit` report them.
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    name: Check upstream advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Compare installed versions with advisories
+        id: check
+        run: node .github/scripts/advisory-watch.mjs report.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # One issue, assigned to the owner (assignment sends a notification).
+      # A comment is added when the list changes, and the issue is closed once
+      # nothing applies any more.
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COUNT: ${{ steps.check.outputs.count }}
+          TITLE: Upstream advisories on installed versions
+        run: |
+          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ "$COUNT" = "0" ]; then
+            [ -z "$number" ] || gh issue close "$number" --comment "No advisory applies to the installed versions."
+          elif [ -z "$number" ]; then
+            gh issue create --title "$TITLE" --body-file report.md --assignee "$GITHUB_REPOSITORY_OWNER"
+          elif [ "$(gh issue view "$number" --json body --jq .body | tr -d '\r')" != "$(cat report.md)" ]; then
+            gh issue edit "$number" --body-file report.md
+            gh issue comment "$number" --body "The list of advisories changed."
+          fi
