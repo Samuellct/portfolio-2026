@@ -12,7 +12,7 @@ const eslintConfig = [
       "cloudflare-env.d.ts",
       ".claude/**",
       ".impeccable/**",
-      "TODO_V6/**",
+      "TODO_V*/**",
       "rapports markdown/**",
       "Redaction_projets/**",
     ],
