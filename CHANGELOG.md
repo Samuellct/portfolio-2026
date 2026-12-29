@@ -5,6 +5,12 @@ Toutes les modifications notables apportées à ce projet sont documentées dans
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 et ce projet respecte les règles du [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.10.1](https://github.com/Samuellct/portfolio-2026/compare/v5.10.0...v5.10.1) (2026-12-29)
+
+### Corrigé
+
+* **deps:** update Next.js, OpenNext and wrangler to patched versions ([7a9401f](https://github.com/Samuellct/portfolio-2026/commit/7a9401f925df72994bc30759178578a6ac6beda4))
+
 ## [5.10.0](https://github.com/Samuellct/portfolio-2026/compare/v5.9.1...v5.10.0) (2026-12-29)
 
 ### Ajouté
