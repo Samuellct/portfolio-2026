@@ -1,0 +1,56 @@
+# Dependabot: security updates arrive at any time, version updates once a month.
+# Nothing is merged automatically.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # Wait a week before proposing a new release (not applied to security updates)
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    # "build" never publishes a release. Retitle to "fix(deps): ..." at merge time
+    # when the pull request fixes a vulnerability.
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      # OpenNext pins narrow peer ranges on next and wrangler: move them together.
+      next-stack:
+        applies-to: version-updates
+        patterns:
+          - next
+          - eslint-config-next
+          - '@opennextjs/*'
+          - wrangler
+      next-stack-security:
+        applies-to: security-updates
+        patterns:
+          - next
+          - eslint-config-next
+          - '@opennextjs/*'
+          - wrangler
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+    # Deferred upgrades. "update-types" only filters version updates, so a
+    # security update can still propose these.
+    ignore:
+      - dependency-name: katex # rehype-katex still renders with 0.16
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: framer-motion
+        update-types: ['version-update:semver-major']
+      - dependency-name: tailwindcss
+        update-types: ['version-update:semver-major']
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node' # follows the Node version of the CI
+        update-types: ['version-update:semver-major']
+      - dependency-name: conventional-changelog-conventionalcommits # pinned on purpose
+        update-types: ['version-update:semver-major']
