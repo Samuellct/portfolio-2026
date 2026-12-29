@@ -5,6 +5,16 @@ Toutes les modifications notables apportées à ce projet sont documentées dans
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 et ce projet respecte les règles du [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.10.3](https://github.com/Samuellct/portfolio-2026/compare/v5.10.2...v5.10.3) (2026-12-29)
+
+### Corrigé
+
+* **security:** add security headers and close the workers.dev copy ([9253a6d](https://github.com/Samuellct/portfolio-2026/commit/9253a6d774e4104602247ed2cc9f3f5b2319da95))
+
+### Modifié
+
+* **analytics:** remove the field Web Vitals beacon and its endpoint ([ca2bc1d](https://github.com/Samuellct/portfolio-2026/commit/ca2bc1dfba717e914822965fd8c4513040f7aa01))
+
 ## [5.10.2](https://github.com/Samuellct/portfolio-2026/compare/v5.10.1...v5.10.2) (2026-12-29)
 
 ### Corrigé
