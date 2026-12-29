@@ -49,3 +49,15 @@ test('About experience: no block shows alone at the start of the pin', async ({ 
   await page.evaluate((y) => window.scrollTo(0, y), top + 1400)
   await expect.poll(opacities).toEqual([1, 1, 1, 1, 1])
 })
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('About experience: the disclosure shows and opens', async ({ page }) => {
+    await page.goto('/fr/about')
+    const details = page.locator('#about-experience details')
+    await expect(details).toHaveCSS('opacity', '1')
+    await details.locator('summary').click()
+    await expect(details.locator('li').first()).toBeVisible()
+  })
+})

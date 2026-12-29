@@ -39,6 +39,14 @@ const SECTION_IDS = ['about-intro', 'about-experience', 'about-stack', 'about-ed
 // What the experience timeline reads from an internship (sorted by page.tsx)
 export type AboutInternship = Pick<ProjectData, 'id' | 'category' | 'title' | 'subtitle' | 'period' | 'research' | 'results'>
 
+/** Opacity of a block holding links. Not shown yet, it lets the mouse through, so
+ *  a click on an empty area never opens an invisible link; the keyboard still
+ *  reaches it. */
+const linkBlockOpacity = (opacity: number): CSSProperties => ({
+  opacity,
+  pointerEvents: opacity === 0 ? 'none' : undefined,
+})
+
 // ============================================
 // GHOST TAG COMPONENT
 // ============================================
@@ -171,7 +179,7 @@ function LanguageRow({ lang, firstPawn, printed }: { lang: LanguageStats; firstP
               aria-label={title}
               tabIndex={i === active ? 0 : -1}
               className="group/tip relative block w-6 h-6 bg-riso-pink shadow-plate transition-[box-shadow,transform] duration-200 hover:shadow-none hover:translate-x-px hover:translate-y-px focus-visible:shadow-none"
-              style={{ opacity: Math.max(0, Math.min(1, printed - (firstPawn + i))) }}
+              style={linkBlockOpacity(Math.max(0, Math.min(1, printed - (firstPawn + i))))}
             >
               <ProjectTip title={title} />
             </TransitionLink>
@@ -391,8 +399,9 @@ export default function AboutView({
   )
 
   /** Mark sections as played and remove their pins. With `compensate`, the
-   *  scroll position moves up by the pin length removed above the viewport,
-   *  so nothing on screen moves. */
+   *  scroll position moves up by the pin length already scrolled, whole for a
+   *  pin above the viewport, partial for the one in progress, so nothing on
+   *  screen moves. */
   const releasePins = useCallback((indices: number[], compensate: boolean) => {
     const y = window.scrollY
     // removing a pin moves its section out of the spacer, which drops the
@@ -406,7 +415,7 @@ export default function AboutView({
       progressSetters[i](1)
       const trigger = pinTriggersRef.current[i]
       if (!trigger) continue
-      if (compensate && y >= trigger.end) removed += trigger.end - trigger.start
+      if (compensate) removed += Math.max(0, Math.min(y, trigger.end) - trigger.start)
       trigger.kill()
       pinTriggersRef.current[i] = null
     }
@@ -439,17 +448,29 @@ export default function AboutView({
 
   /** Keyboard focus entering a section not yet played: that section and the
    *  ones above it are shown at their final state, then the focused element is
-   *  brought into view (a focused link must never be invisible, UX-14). */
+   *  brought into view (a focused link must never be invisible, UX-14). The
+   *  mouse also gives focus, on press: moving the page then would lose the
+   *  click, so only a visible (keyboard) focus counts. */
   const revealFocusedSection = (event: React.FocusEvent<HTMLDivElement>) => {
     const index = sectionRefs.findIndex((ref) => ref.current?.contains(event.target))
     // focusing the section itself (rail jump) is handled by its caller
     if (index < 0 || releasedRef.current[index] || sectionRefs[index].current === event.target) return
+    if (!event.target.matches(':focus-visible')) return
     releasePins(SECTION_IDS.map((_, i) => i).filter((i) => i <= index), true)
     const target = event.target as HTMLElement
     const top = target.getBoundingClientRect().top + window.scrollY - window.innerHeight / 3
     const smooth = lenisRef.current
     if (smooth) smooth.scrollTo(top, { immediate: true, force: true })
     else window.scrollTo({ top, behavior: 'instant' })
+  }
+
+  /** A click that unfolds a list: the section must be played before it grows, or
+   *  its pin would shift. */
+  const releaseBeforeUnfold = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement
+    if (!target.closest('summary, button[aria-expanded]')) return
+    const index = sectionRefs.findIndex((ref) => ref.current?.contains(target))
+    if (index > 0) releasePins(SECTION_IDS.map((_, i) => i).filter((i) => i <= index), true)
   }
 
   /** Rail jump: the target and the sections above it count as played, so the
@@ -708,7 +729,7 @@ export default function AboutView({
       {/* ============================================ */}
       {/* PAGE CONTENT */}
       {/* ============================================ */}
-      <div ref={pageRef} onFocus={revealFocusedSection} style={{ backgroundColor: PAGE_BG }}>
+      <div ref={pageRef} onFocus={revealFocusedSection} onClick={releaseBeforeUnfold} style={{ backgroundColor: PAGE_BG }}>
         
         {/* ============================================ */}
         {/* SECTION 001 - ABOUT */}
@@ -821,7 +842,7 @@ export default function AboutView({
                     data-experience={project.id}
                     className="relative mr-1.5 mb-1.5"
                     style={{
-                      opacity: expItemProgress[index],
+                      ...linkBlockOpacity(expItemProgress[index]),
                       transform: `translateY(${30 - expItemProgress[index] * 30}px)`,
                     }}
                   >
@@ -879,12 +900,11 @@ export default function AboutView({
                 card grid (V6-ABT-05, V6-ABT-06). Revealed with the section, only while
                 scripting runs: without JavaScript it stays visible */}
             <details
-              className="group mt-10 border-t border-accent-line [@media(scripting:enabled)]:opacity-[var(--reveal)]"
-              style={{ '--reveal': disclosureProgress } as CSSProperties}
-              onClick={(event) => {
-                // the section must be played before it grows, or its pin would shift
-                if ((event.target as HTMLElement).closest('summary')) releasePins([0, 1], true)
-              }}
+              className="group mt-10 border-t border-accent-line [@media(scripting:enabled)]:opacity-[var(--reveal)] [@media(scripting:enabled)]:[pointer-events:var(--reveal-events)]"
+              style={{
+                '--reveal': disclosureProgress,
+                '--reveal-events': disclosureProgress === 0 ? 'none' : 'auto',
+              } as CSSProperties}
               onToggle={() => ScrollTrigger.refresh()}
             >
               <summary className="flex items-center gap-4 min-h-14 py-3 border-b border-accent-line cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-white/[0.04] transition-colors">
@@ -945,7 +965,7 @@ export default function AboutView({
                 ))}
               </ul>
               {languageTies.length > 0 && (
-                <p className="mt-4 text-sm text-muted" style={{ opacity: tiesOpacity }}>
+                <p className="mt-4 text-sm text-muted" style={linkBlockOpacity(tiesOpacity)}>
                   {tAbout('stack.ties')}{' '}
                   {languageTies.map((lang, i) => {
                     const project = lang.projects[0]
@@ -1106,7 +1126,7 @@ export default function AboutView({
             <div 
               className="flex flex-col md:flex-row items-center gap-8 mb-16"
               style={{ 
-                opacity: interest1Progress,
+                ...linkBlockOpacity(interest1Progress),
                 transform: `translateX(${-50 + interest1Progress * 50}px)`,
               }}
             >
@@ -1128,7 +1148,7 @@ export default function AboutView({
             <div 
               className="flex flex-col md:flex-row-reverse items-center gap-8 mb-16"
               style={{ 
-                opacity: interest2Progress,
+                ...linkBlockOpacity(interest2Progress),
                 transform: `translateX(${50 - interest2Progress * 50}px)`,
               }}
             >
@@ -1150,7 +1170,7 @@ export default function AboutView({
             <div 
               className="flex flex-col md:flex-row items-center gap-8"
               style={{ 
-                opacity: interest3Progress,
+                ...linkBlockOpacity(interest3Progress),
                 transform: `translateX(${-50 + interest3Progress * 50}px)`,
               }}
             >
