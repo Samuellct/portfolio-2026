@@ -47,7 +47,7 @@ Je refais aussi le réseau de la maison, en deux étapes. La première, en cours
       keywords: ['virtualization', 'storage', 'cloud', 'server', 'truenas', 'NAS'],
       category: 'personal',
       status: 'in-progress',
-      period: '2025 - 2026',
+      period: { en: 'Since 2025', fr: 'Depuis 2025' },
       location: { en: 'Personal project', fr: 'Projet personnel' },
       image: '/images/Dashboard_Truenas.webp',
       imageAlt: {
@@ -71,8 +71,8 @@ Je refais aussi le réseau de la maison, en deux étapes. La première, en cours
       id: 'portfolio-website',
       title: { en: 'Portfolio Website', fr: 'Site portfolio' },
       description: {
-        en: 'A personal website built with Next.js 15: a WebGL night sky, server-side rendering, and every page in French and English.',
-        fr: 'Site personnel développé avec Next.js 15 : ciel nocturne en WebGL, rendu côté serveur, et chaque page en français et en anglais.',
+        en: 'A personal website built with Next.js: a WebGL night sky, server-side rendering, and every page in French and English.',
+        fr: 'Site personnel développé avec Next.js : ciel nocturne en WebGL, rendu côté serveur, et chaque page en français et en anglais.',
       },
       subtitle: {
         en: 'Presenting my profile and projects in physics and computer science',
@@ -108,7 +108,7 @@ Le site tourne sur Cloudflare Workers via OpenNext. Chaque push sur la branche p
       keywords: ['portfolio', 'frontend', 'typescript', 'nextjs', 'webgl'],
       category: 'personal',
       status: 'in-progress',
-      period: '2024 - 2026',
+      period: { en: 'Since 2024', fr: 'Depuis 2024' },
       location: { en: 'Personal project', fr: 'Projet personnel' },
       image: '/images/portfolioWebsite.webp',
       imageAlt: { en: 'Front page of my website', fr: 'Page d\'accueil de mon site web' },
@@ -156,12 +156,12 @@ Les données d'altitude proviennent du programme Lidar HD de l'IGN, qui décrit 
 
 The app offers two modes. In hiking mode, the route stays on trails as long as they do not double the duration of the trip, and off-trail slopes are limited to between 30° and 45° depending on the chosen difficulty. Mountaineering mode accepts slopes of up to 55°, with short passages of up to 75°, and leaves the trails more easily when an off-trail route is clearly faster. In both modes, users indicate whether they accept glaciers and climbing passages, and a route that exceeds these limits is never offered as the first choice.
 
-For each route, the interface displays an estimated time range including breaks, the latest recommended departure time, the elevation profile and the steepest passages. It also shows how much sun each section will receive at the expected time of passage. The routes can then be exported in GPX format.`,
+For each route, the interface displays an estimated time range including breaks, the latest departure time to arrive before nightfall, the elevation profile and the steepest passages. It also shows how much sun each section will receive at the expected time of passage. The routes can then be exported in GPX format.`,
           fr: `Les sections sur sentier sont calculées avec Valhalla, un moteur de routage open source basé sur les données OpenStreetMap. Pour les sections hors sentier, j'ai développé un algorithme de recherche de chemin qui travaille directement sur la grille d'altitude et qui est compilé avec numba, ce qui a ramené la durée de recherche sur mes cas de test de 14 à 22 secondes auparavant à 2 secondes au maximum. Lorsque le départ ou l'arrivée se trouve à l'écart de tout sentier, ce même algorithme calcule le trajet à pied entre ce point et le réseau de sentiers.
 
 L'application propose deux modes. En randonnée, l'itinéraire reste sur les sentiers tant qu'ils ne doublent pas la durée du trajet, et les pentes hors sentier sont limitées entre 30° et 45° selon la difficulté choisie. Le mode alpinisme accepte des pentes allant jusqu'à 55°, avec de courts passages jusqu'à 75°, et quitte plus facilement les sentiers lorsqu'un tracé hors sentier est nettement plus rapide. Dans les deux modes, l'utilisateur indique s'il accepte les glaciers et les passages d'escalade, et un itinéraire qui dépasse ces limites n'est jamais proposé en premier choix.
 
-Pour chaque itinéraire, l'interface affiche une fourchette de durée incluant les pauses, l'heure de départ à ne pas dépasser, le profil d'altitude et les passages les plus raides. Elle indique également l'ensoleillement de chaque section à l'heure de passage prévue. Les itinéraires peuvent ensuite être exportés au format GPX.`,
+Pour chaque itinéraire, l'interface affiche une fourchette de durée incluant les pauses, l'heure de départ à ne pas dépasser pour arriver avant la nuit, le profil d'altitude et les passages les plus raides. Elle indique également l'ensoleillement de chaque section à l'heure de passage prévue. Les itinéraires peuvent ensuite être exportés au format GPX.`,
         },
       },
       results: [
@@ -172,16 +172,16 @@ Pour chaque itinéraire, l'interface affiche une fourchette de durée incluant l
       limits: {
         en: `In mountaineering, a steep snow slope is usually climbed in zigzags to spread the effort. The current model still reproduces this technique poorly off trail and goes almost straight up as soon as the slope exceeds about 33°. Generating realistic zigzags is planned for a future version, but it means reworking part of the pathfinding algorithm and limiting the effect on calculation time.
 
-Snow cover is not taken into account yet either, although it changes the conditions of a route considerably from one season to the next. The next version should show the snow observed on each section of the route.`,
+Snow cover is not taken into account yet either, although it changes the conditions of a route considerably from one season to the next. A future version should show the snow observed on each section of the route.`,
         fr: `En alpinisme, une pente raide et enneigée se monte généralement en lacets pour répartir l'effort. Le modèle actuel reproduit encore mal cette technique hors sentier et monte presque tout droit dès que la pente dépasse environ 33°. La création de lacets réalistes est prévue dans une future version, mais elle demande de revoir une partie de l'algorithme de recherche de chemin tout en limitant l'effet sur le temps de calcul.
 
-L'enneigement n'est pas non plus pris en compte pour le moment, alors qu'il change fortement les conditions d'un itinéraire d'une saison à l'autre. La prochaine version devrait afficher la neige observée sur chaque section du parcours.`,
+L'enneigement n'est pas non plus pris en compte pour le moment, alors qu'il change fortement les conditions d'un itinéraire d'une saison à l'autre. Une prochaine version devrait afficher la neige observée sur chaque section du parcours.`,
       },
       technologies: ['Python', 'FastAPI', 'numba', 'NumPy', 'SciPy', 'Rasterio', 'GDAL', 'GeoPandas', 'NetworkX', 'Valhalla', 'SQLite', 'React', 'TypeScript', 'MapLibre GL JS', 'Terra Draw', 'Recharts', 'Docker'],
       keywords: ['mountaineering', 'hiking', 'route planning', 'lidar', 'pathfinding', 'geospatial', 'alps', 'dem', 'fastapi'],
       category: 'personal',
       status: 'in-progress',
-      period: '2025 - 2026',
+      period: { en: 'Since 2025', fr: 'Depuis 2025' },
       location: { en: 'Personal project', fr: 'Projet personnel' },
       image: '/images/alpineRoute_requin.webp',
       imageAlt: {
@@ -212,7 +212,7 @@ L'enneigement n'est pas non plus pris en compte pour le moment, alors qu'il chan
         fr: 'Interface graphique pour la génération d\'événements Monte Carlo',
       },
       detailedDescription: {
-        en: `During my M2 internship at the Clermont Physics Laboratory (LPC), I regularly ran Monte Carlo event generation pipelines from the command line, chaining MadGraph5, Pythia8 and Rivet with manual configuration files at each step. I built HEP-GUI to replace that workflow with a desktop interface, so the same simulation run can be configured, launched and monitored without manual terminal interaction.
+        en: `During my Master's internship at the Clermont Physics Laboratory (LPC), I regularly ran Monte Carlo event generation pipelines from the command line, chaining MadGraph5, Pythia8 and Rivet with manual configuration files at each step. I built HEP-GUI to replace that workflow with a desktop interface, so the same simulation run can be configured, launched and monitored without manual terminal interaction.
 
 The app runs on Windows and drives all HEP (high-energy physics) tools inside a Docker container, with the local data directory mounted as a shared volume. The three-stage pipeline follows the standard HEP workflow: MadGraph5 generates parton-level events from UFO (Universal FeynRules Output, the standard format for model files) physics models, Pythia8 applies parton showering and hadronization, and Rivet produces YODA (Rivet's histogram format) histogram files for analysis. The current version is built around the MC_JETS (a generic Rivet analysis of jet observables) routine and the custom Rivet analyses used during my internship, which serve as the reference workflow.
 
