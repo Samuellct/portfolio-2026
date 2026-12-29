@@ -29,7 +29,7 @@
     "preview": {
       "intro": "Two research internships in particle physics, within teams from the LHCb and ATLAS collaborations, taught me to build full analysis pipelines: data acquisition, cleaning, statistical modelling, reporting. Python and C++ are my main tools. ROOT, NumPy, Pandas, and scikit-learn are part of my daily workflow.",
       "cta": "Full profile",
-      "whatIBuild": "Most of my projects start from a need of my own. I run a Proxmox server at home, and the JellyUX Jellyfin plugins grew out of using it. TimePredict comes from my trail running, Accred from the film festivals I attend. This site is one of those projects and has its own page."
+      "whatIBuild": "Most of my projects start from a need of my own. I run a Proxmox server at home, and the JellyUX Jellyfin plugins grew out of using it. Paceward comes from my running, Accred from the film festivals I attend. This site is one of those projects and has its own page."
     },
     "full": {
       "intro": "I hold a Master's in fundamental physics from Université Clermont Auvergne and a Data Scientist university diploma (DU). My two research internships, at LPC Clermont in teams from the LHCb and then ATLAS collaborations, taught me to build a full analysis in C++ and Python, from data selection to uncertainty estimates. Since then I have applied the same method in my professional roles and in development projects I run on my own or with others.",
@@ -123,7 +123,8 @@
     "status": {
       "completed": "Completed",
       "inProgress": "In progress",
-      "paused": "Paused"
+      "paused": "Paused",
+      "archived": "Archived"
     },
     "emptySearch": "No project matches this search.",
     "emptySearchInCategory": "No project in this category matches this search.",

@@ -7,7 +7,7 @@ import { m } from 'framer-motion'
 import { ArrowLeft, ArrowRight, FileText, ExternalLink as ExternalLinkIcon } from 'lucide-react'
 import { FaGithub } from 'react-icons/fa'
 import { getLocalizedField, formatMeasure, Locale, ProjectData, PROJECTS_FILTER_KEY } from '@/lib/projects/helpers'
-import { Badge } from '@/components/ui/Badge'
+import { Badge, getStatusLabel } from '@/components/ui/Badge'
 import { Tag } from '@/components/ui/Tag'
 import { Figure } from '@/components/ui/Figure'
 import { CategoryIcon } from '@/components/ui/CategoryIcon'
@@ -66,7 +66,7 @@ function ResultMeasure({ result, locale }: { result: ProjectResult; locale: Loca
         {result.uncertainty && (
           <span className="font-mono text-lg tabular-nums">± {fmt(result.uncertainty)}</span>
         )}
-        {result.unit && <span className="font-display font-black text-title">{result.unit}</span>}
+        {result.unit && <span className="font-display font-black text-title">{fmt(result.unit)}</span>}
       </dd>
       {result.baseline && (
         <dd className="order-3 mt-1 font-mono text-sm text-muted">
@@ -105,6 +105,7 @@ export default function ProjectDetailView({
   const tContact = useTranslations('contact')
   const tCommon = useTranslations('common')
   const leadMedia = project.media?.[0]
+  const statusLabel = getStatusLabel(project.status)
   // Served visible without JavaScript; the fade-in plays on client navigations only
   const enter = useEntryAnimation()
 
@@ -193,11 +194,9 @@ export default function ProjectDetailView({
           )}
 
           {/* Status on its own line, out of the action row (V6-LST-07, P12-D4) */}
-          {(project.status === 'in-progress' || project.status === 'paused') && (
+          {statusLabel && (
             <p className="mt-6">
-              <Badge status={project.status}>
-                {t(project.status === 'in-progress' ? 'status.inProgress' : 'status.paused')}
-              </Badge>
+              <Badge status={statusLabel.status}>{t(`status.${statusLabel.key}`)}</Badge>
             </p>
           )}
 

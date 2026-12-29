@@ -42,6 +42,7 @@ const TECHNOLOGIES = {
   GSAP: { color: '#0ae348', family: null },
   Vite: { color: '#646cff', family: 'frameworks' },
   FastAPI: { color: '#009688', family: 'frameworks' },
+  Hono: { color: D, family: null },
   'Jetpack Compose': { color: D, family: null },
 
   // Scientific computing & high-energy physics
@@ -50,6 +51,7 @@ const TECHNOLOGIES = {
   Pandas: { color: '#150458', family: 'dataAnalysis' },
   Matplotlib: { color: '#11557c', family: 'dataAnalysis' }, // matplotlib doc/_static/logo2.svg
   SciPy: { color: '#8caae6', family: 'dataAnalysis' },
+  numba: { color: D, family: null },
   SymPy: { color: D, family: null },
   cryptography: { color: D, family: null },
   'scikit-learn': { color: '#f7931e', family: 'dataAnalysis' },
@@ -70,10 +72,9 @@ const TECHNOLOGIES = {
   Rasterio: { color: '#5cae58', family: 'dataAnalysis' }, // no brand of its own: GDAL, which it wraps
   GDAL: { color: D, family: null },
   GeoPandas: { color: '#139c5a', family: 'dataAnalysis' },
-  'scikit-image': { color: D, family: null },
   OSMnx: { color: D, family: null },
   'MapLibre GL JS': { color: D, family: null },
-  Leaflet: { color: D, family: null },
+  MapLibre: { color: D, family: null },
   Recharts: { color: D, family: null },
   'Terra Draw': { color: D, family: null },
   Valhalla: { color: D, family: null },
@@ -98,6 +99,7 @@ const TECHNOLOGIES = {
   NextAuth: { color: '#9C21D9', family: 'tools' }, // violet of the Auth.js logo (nextauthjs/next-auth docs/public/img/logo-sm.png), absent from Simple Icons
   Room: { color: D, family: null },
   'ML Kit': { color: D, family: null },
+  'Claude API': { color: D, family: null },
   Nextcloud: { color: D, family: null },
   Jellyfin: { color: D, family: null },
   'Nginx Proxy Manager': { color: '#f15833', family: 'tools' },

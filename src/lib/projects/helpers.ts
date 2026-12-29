@@ -62,10 +62,10 @@ export function getCardPeriod(period: BilingualText | string, locale: Locale): s
 }
 
 // Measures are written with a decimal point and a space between thousands;
-// French reads a decimal comma and a narrow no-break space, English a comma.
+// French reads a decimal comma, a narrow no-break space and Go for GB, English a comma.
 export function formatMeasure(text: string, locale: Locale): string {
   const spaced = unitSpacing(text).replace(/(\d)[ \u00A0\u202F](?=\d{3}(?!\d))/g, locale === 'fr' ? '$1\u202F' : '$1,')
-  return locale === 'fr' ? spaced.replace(/(\d)\.(\d)/g, '$1,$2') : spaced
+  return locale === 'fr' ? spaced.replace(/(\d)\.(\d)/g, '$1,$2').replace(/\b([kMGT])B\b/g, '$1o') : spaced
 }
 
 export interface ProjectData {
@@ -80,7 +80,7 @@ export interface ProjectData {
   technologies: TechName[]
   keywords: string[]
   category: 'personal' | 'academic' | 'internship'
-  status: 'completed' | 'in-progress' | 'planned' | 'paused'
+  status: 'completed' | 'in-progress' | 'planned' | 'paused' | 'archived'
   period: BilingualText | string
   location: BilingualText | string
   image: string

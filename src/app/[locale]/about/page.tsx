@@ -7,7 +7,7 @@ import { experiences } from '@/lib/experience'
 // project content (V6-COD-08)
 // The projects each interest led to (P14-D8)
 const INTEREST_PROJECTS: Record<string, string[]> = {
-  running: ['alpine-route', 'time-predict'],
+  running: ['alpine-route', 'paceward'],
   homelab: ['home-server', 'jellyux'],
   science: ['accred'],
 }

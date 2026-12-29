@@ -16,7 +16,7 @@ import { useEntryAnimation } from '@/hooks/use-entry-animation'
 import { PAGE_BG, RISO } from '@/lib/theme'
 import { Button } from '@/components/ui/Button'
 import { Tag } from '@/components/ui/Tag'
-import { Badge } from '@/components/ui/Badge'
+import { Badge, getStatusLabel } from '@/components/ui/Badge'
 import { Pill } from '@/components/ui/Pill'
 import { CategoryIcon } from '@/components/ui/CategoryIcon'
 import Watermark from '@/components/effects/Watermark'
@@ -49,7 +49,7 @@ function ProjectCard({ project, index }: { project: ProjectSummary; index: numbe
   const prefersReducedMotion = useReducedMotion()
 
   const titleId = `card-title-${project.id}`
-  const statusKey = project.status === 'in-progress' ? 'inProgress' : project.status === 'paused' ? 'paused' : null
+  const statusLabel = getStatusLabel(project.status)
 
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
@@ -192,8 +192,8 @@ function ProjectCard({ project, index }: { project: ProjectSummary; index: numbe
               <span className="text-xs tracking-caps uppercase">{t('viewProject')}</span>
               <ArrowRight size={12} aria-hidden="true" className="transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
             </span>
-            {statusKey && (
-              <Badge status={statusKey === 'inProgress' ? 'in-progress' : 'paused'}>{t(`status.${statusKey}`)}</Badge>
+            {statusLabel && (
+              <Badge status={statusLabel.status}>{t(`status.${statusLabel.key}`)}</Badge>
             )}
           </div>
         </div>
@@ -210,10 +210,8 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
   const t = useTranslations('projects')
   const locale = useLocale()
   const titleId = `row-title-${project.id}`
-  const status =
-    project.status === 'in-progress' || project.status === 'paused' ? (
-      <Badge status={project.status}>{t(project.status === 'in-progress' ? 'status.inProgress' : 'status.paused')}</Badge>
-    ) : null
+  const statusLabel = getStatusLabel(project.status)
+  const status = statusLabel && <Badge status={statusLabel.status}>{t(`status.${statusLabel.key}`)}</Badge>
 
   return (
     <li className="border-b border-white/20">

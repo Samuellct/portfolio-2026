@@ -25,7 +25,7 @@ const STAR_SLOTS = [
 // Mobile paper labels lean by 1.5 degrees at most (contract).
 const TAG_TILT = ['-1.5deg', '1.2deg', '1deg', '-1.2deg']
 
-const STATUS_KEY = { completed: 'completed', 'in-progress': 'inProgress', paused: 'paused' } as const
+const STATUS_KEY = { completed: 'completed', 'in-progress': 'inProgress', paused: 'paused', archived: 'archived' } as const
 
 
 function Sparkle({ fill }: { fill: string }) {

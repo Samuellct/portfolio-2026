@@ -127,56 +127,72 @@ Le site tourne sur Cloudflare Workers via OpenNext. Chaque push sur la branche p
       id: 'alpine-route',
       title: { en: 'AlpineRoute', fr: 'AlpineRoute' },
       description: {
-        en: 'Route optimiser for off-trail mountaineering in the Alps, using high-resolution Lidar data and a multi-criteria cost function.',
-        fr: 'Optimiseur d\'itinéraires pour l\'alpinisme hors-piste dans les Alpes, utilisant des données Lidar HD et une fonction de coût multi-critères.',
+        en: `Route planner for hiking and mountaineering in the Alps, on and off trail, using high-resolution Lidar data and a walking-time model`,
+        fr: `Calcul d'itinéraires de randonnée et d'alpinisme dans les Alpes, sur sentier et hors sentier, à partir de données Lidar haute résolution et d'un modèle de temps de marche`,
       },
       subtitle: {
-        en: 'Off-trail mountaineering routes, computed from Lidar and OSM data',
-        fr: 'Itinéraires d\'alpinisme hors sentier, calculés via des données Lidar et OSM',
+        en: 'Mountain routes on and off trail, computed from Lidar and OSM data',
+        fr: 'Itinéraires de montagne sur sentier et hors sentier, calculés via des données Lidar et OSM',
       },
       sections: {
         context: {
-          en: `AlpineRoute comes from my own mountaineering: I have climbed several Alpine summits, including the Gran Paradiso and the Aiguille du Midi. Most route planning apps follow marked trails or ignore terrain complexity. I built AlpineRoute to compute off-trail itineraries, treating the mountain as a continuous cost surface instead of an incomplete network of paths.`,
-          fr: `AlpineRoute part de ma pratique de l'alpinisme : j'ai déjà grimpé plusieurs sommets alpins, notamment le Grand Paradis et l'Aiguille du Midi. La plupart des applications de planification d'itinéraire suivent des sentiers balisés ou ignorent la complexité du terrain. J'ai développé AlpineRoute pour calculer des itinéraires hors sentier, en modélisant la montagne comme une surface de coût continue, et non comme un réseau de chemins incomplet.`,
+          en: `AlpineRoute comes from my own mountaineering, which has taken me up several Alpine summits, including the Gran Paradiso and the Aiguille du Midi. Most route planning apps follow marked trails or ignore terrain complexity. I developed AlpineRoute to calculate complete routes that combine existing trails with off-trail sections, taking the actual terrain into account.`,
+          fr: `AlpineRoute part de ma pratique de l'alpinisme, qui m'a déjà amené sur plusieurs sommets alpins, notamment le Grand Paradis et l'Aiguille du Midi. La plupart des applications de planification d'itinéraire suivent des sentiers balisés ou ignorent la complexité du terrain. J'ai développé AlpineRoute pour calculer des itinéraires complets, qui combinent les sentiers existants et des sections hors sentier en tenant compte du relief réel.`,
+        },
+        problem: {
+          en: `After a break of several months, I resumed the project in December 2026 to correct the main weaknesses of the second version. Its cost function added up penalties that had no physical unit, which made it impossible to estimate a reliable duration or to compare the results with real outings. The app could also switch to less accurate elevation data when a service was unavailable, without telling the user.`,
+          fr: `Après plusieurs mois de pause, j'ai repris le projet en décembre 2026 pour corriger les principales faiblesses de la deuxième version. Sa fonction de coût additionnait des pénalités sans unité physique, ce qui empêchait d'estimer une durée fiable et de comparer les résultats à des sorties réelles. L'application pouvait également basculer sur des données d'altitude moins précises lorsqu'un service était indisponible, sans en informer l'utilisateur.`,
         },
         approach: {
-          en: `The system downloads IGN Lidar HD elevation tiles (50 cm resolution, downsampled afterwards) on demand via the Géoplateforme API, covering only the bounding box of the planned route. For areas outside France, it falls back to the Copernicus GLO-30 DEM (30 m resolution). From the elevation data, the pipeline derives slope, aspect, roughness, and solar radiation for each grid cell.
+          en: `The cost function is now expressed as walking time. It is based on the walking speed model published by [Wood et al. (2023)](https://doi.org/10.1371/journal.pone.0295848), which takes into account the slope in the direction of travel, with adjustments for roughness, land cover, glaciers and trail difficulty. I calibrated the speeds with 26 timestamped GPS tracks, a few of them recorded on my own outings and most of them shared online by other hikers and mountaineers.
 
-These raster layers are combined with vector data: glacier outlines from RGI 7.0 (the Randolph Glacier Inventory), land cover from ESA WorldCover, and trails and barriers from OpenStreetMap. The resulting cost function penalises steep slopes, glacier zones, dense vegetation and restricted areas, while favouring established trails and safer aspects.`,
-          fr: `Le système télécharge à la demande des tuiles IGN Lidar MNT (modèle numérique de terrain, résolution 50 cm, sous-échantillonné ensuite) via l'API Géoplateforme, en se limitant à l'emprise de l'itinéraire planifié. Pour les zones hors de France, le système bascule sur le MNT Copernicus GLO-30 (résolution 30 m). À partir des données d'élévation, le pipeline dérive la pente, l'orientation, la rugosité et l'exposition solaire pour chaque cellule de la grille.
+Elevation data comes from the IGN's Lidar HD programme, which describes the terrain at a resolution of 50 cm, trails and obstacles from OpenStreetMap, and glacier outlines and land cover in France from the IGN's BD TOPO database. For the French side of the Mont Blanc massif, these layers are prepared in advance and stored locally, which avoids querying external services during each calculation. Outside France, the app uses the Copernicus elevation model at 30 m resolution and displays a warning about the lower accuracy.`,
+          fr: `La fonction de coût est désormais exprimée en temps de marche. Elle s'appuie sur le modèle de vitesse publié par [Wood et al. (2023)](https://doi.org/10.1371/journal.pone.0295848), qui prend en compte la pente dans le sens du déplacement, avec des ajustements pour la rugosité, l'occupation du sol, les glaciers et la difficulté des sentiers. J'ai calibré les vitesses à partir de 26 traces GPS horodatées, dont quelques-unes proviennent de mes propres sorties et la plupart de sorties partagées en ligne par d'autres pratiquants.
 
-Ces couches raster sont combinées avec des données vectorielles : contours glaciaires RGI 7.0 (Randolph Glacier Inventory, l'inventaire mondial des glaciers), occupation du sol ESA WorldCover 10 m, et sentiers/barrières OSM. La fonction de coût pénalise les fortes pentes, les zones glaciaires crevassées, la végétation dense et les zones interdites, tout en favorisant les sentiers établis et les expositions sûres.`,
+Les données d'altitude proviennent du programme Lidar HD de l'IGN, qui décrit le terrain à une résolution de 50 cm, les sentiers et les obstacles d'OpenStreetMap, et les contours des glaciers ainsi que l'occupation du sol en France de la BD TOPO de l'IGN. Pour le versant français du massif du Mont-Blanc, ces couches sont préparées à l'avance et stockées en local, ce qui évite d'interroger des services externes à chaque calcul. En dehors de la France, l'application utilise le modèle d'altitude Copernicus à 30 m de résolution et affiche un avertissement sur cette précision réduite.`,
         },
         whatIBuilt: {
-          en: `Routing goes through Valhalla first, an open-source routing engine built on OpenStreetMap data. Where that data runs out, the route switches to off-trail mode: Dijkstra pathfinding searches for the best path across the cost raster. Along with data loading, this step weighs most on how long a computation takes, from 10 to 90 seconds, so the API streams its progress live.`,
-          fr: `Le calcul passe d'abord par Valhalla, un moteur de routage open source qui s'appuie sur les données OpenStreetMap. Là où ces données manquent, l'itinéraire bascule en mode hors-piste : l'algorithme de Dijkstra cherche le meilleur chemin sur la grille de coûts. Avec le chargement des données, c'est cette étape qui pèse le plus sur la durée d'un calcul, de 10 à 90 secondes ; l'API envoie donc sa progression en direct.`,
+          en: `Trail sections are calculated with Valhalla, an open-source routing engine based on OpenStreetMap data. For off-trail sections, I developed a pathfinding algorithm that works directly on the elevation grid and is compiled with numba, which reduced the search time on my test cases from 14 to 22 seconds to 2 seconds at most. When the start or the destination is away from any trail, this same algorithm calculates the walk between that point and the trail network.
+
+The app offers two modes. In hiking mode, the route stays on trails as long as they do not double the duration of the trip, and off-trail slopes are limited to between 30° and 45° depending on the chosen difficulty. Mountaineering mode accepts slopes of up to 55°, with short passages of up to 75°, and leaves the trails more easily when an off-trail route is clearly faster. In both modes, users indicate whether they accept glaciers and climbing passages, and a route that exceeds these limits is never offered as the first choice.
+
+For each route, the interface displays an estimated time range including breaks, the latest recommended departure time, the elevation profile and the steepest passages. It also shows how much sun each section will receive at the expected time of passage. The routes can then be exported in GPX format.`,
+          fr: `Les sections sur sentier sont calculées avec Valhalla, un moteur de routage open source basé sur les données OpenStreetMap. Pour les sections hors sentier, j'ai développé un algorithme de recherche de chemin qui travaille directement sur la grille d'altitude et qui est compilé avec numba, ce qui a ramené la durée de recherche sur mes cas de test de 14 à 22 secondes auparavant à 2 secondes au maximum. Lorsque le départ ou l'arrivée se trouve à l'écart de tout sentier, ce même algorithme calcule le trajet à pied entre ce point et le réseau de sentiers.
+
+L'application propose deux modes. En randonnée, l'itinéraire reste sur les sentiers tant qu'ils ne doublent pas la durée du trajet, et les pentes hors sentier sont limitées entre 30° et 45° selon la difficulté choisie. Le mode alpinisme accepte des pentes allant jusqu'à 55°, avec de courts passages jusqu'à 75°, et quitte plus facilement les sentiers lorsqu'un tracé hors sentier est nettement plus rapide. Dans les deux modes, l'utilisateur indique s'il accepte les glaciers et les passages d'escalade, et un itinéraire qui dépasse ces limites n'est jamais proposé en premier choix.
+
+Pour chaque itinéraire, l'interface affiche une fourchette de durée incluant les pauses, l'heure de départ à ne pas dépasser, le profil d'altitude et les passages les plus raides. Elle indique également l'ensoleillement de chaque section à l'heure de passage prévue. Les itinéraires peuvent ensuite être exportés au format GPX.`,
         },
       },
       results: [
-        { label: { en: 'Grid resolution chosen', fr: 'Résolution de grille choisie' }, value: '1', unit: 'm', note: { en: '0.5 m remains possible but too heavy to compute for now', fr: '0,5 m reste possible, mais trop lourd à calculer pour l\'instant' } },
-        { label: { en: 'Computation time per route', fr: 'Temps de calcul par itinéraire' }, value: '10-90', unit: 's', note: { en: 'depends on off-trail share and data to load', fr: 'selon le hors-piste et les données à charger' } },
-        { label: { en: 'Largest area computed', fr: 'Surface maximale traitée' }, value: '100', unit: 'km²', note: { en: '10,000 × 10,000 px grid at 1 m', fr: 'grille de 10 000 × 10 000 px à 1 m' } },
+        { label: { en: 'Time to calculate a route', fr: 'Temps de calcul d\'un itinéraire' }, value: '22', unit: 's', baseline: { value: '209 s', label: { en: 'before the rework', fr: 'avant la refonte' } }, note: { en: 'with 3 alternative routes', fr: 'avec 3 variantes proposées' } },
+        { label: { en: 'Memory used by a calculation', fr: 'Mémoire utilisée par un calcul' }, value: '0.8', unit: 'GB', baseline: { value: '6.8 GB', label: { en: 'before the rework', fr: 'avant la refonte' } }, note: { en: 'on a grid of 12 million points', fr: 'sur une grille de 12 millions de points' } },
+        { label: { en: 'Largest area per calculation', fr: 'Surface maximale par calcul' }, value: '900', unit: 'km²', note: { en: '30 km by 30 km, using at most 1.4 GB of memory', fr: '30 km sur 30 km, avec au plus 1.4 GB de mémoire' } },
       ],
       limits: {
-        en: `The project works well on the itineraries I've tested in the French Alps, including approaches around Chamonix and the Écrins. It's now on its second major iteration, but it still only runs locally: hosting the Lidar processing and routing stack publicly at a reasonable cost remains an open problem, so development is on hold for now.`,
-        fr: `Le projet fonctionne bien sur les itinéraires testés dans les Alpes françaises, notamment autour de Chamonix et des Écrins. Il en est maintenant à sa deuxième itération majeure, mais il ne tourne encore qu'en local : héberger la chaîne de traitement Lidar et de calcul d'itinéraire publiquement à un coût raisonnable reste un problème non résolu, donc le développement est en pause pour le moment.`,
+        en: `In mountaineering, a steep snow slope is usually climbed in zigzags to spread the effort. The current model still reproduces this technique poorly off trail and goes almost straight up as soon as the slope exceeds about 33°. Generating realistic zigzags is planned for a future version, but it means reworking part of the pathfinding algorithm and limiting the effect on calculation time.
+
+Snow cover is not taken into account yet either, although it changes the conditions of a route considerably from one season to the next. The next version should show the snow observed on each section of the route.`,
+        fr: `En alpinisme, une pente raide et enneigée se monte généralement en lacets pour répartir l'effort. Le modèle actuel reproduit encore mal cette technique hors sentier et monte presque tout droit dès que la pente dépasse environ 33°. La création de lacets réalistes est prévue dans une future version, mais elle demande de revoir une partie de l'algorithme de recherche de chemin tout en limitant l'effet sur le temps de calcul.
+
+L'enneigement n'est pas non plus pris en compte pour le moment, alors qu'il change fortement les conditions d'un itinéraire d'une saison à l'autre. La prochaine version devrait afficher la neige observée sur chaque section du parcours.`,
       },
-      technologies: ['Python', 'FastAPI', 'NetworkX', 'Rasterio', 'GDAL', 'GeoPandas', 'scikit-image', 'React', 'MapLibre GL JS', 'Leaflet', 'Recharts', 'Terra Draw', 'Valhalla', 'Docker'],
-      keywords: ['mountaineering', 'route planning', 'lidar', 'pathfinding', 'geospatial', 'alps', 'dem', 'fastapi'],
+      technologies: ['Python', 'FastAPI', 'numba', 'NumPy', 'SciPy', 'Rasterio', 'GDAL', 'GeoPandas', 'NetworkX', 'Valhalla', 'SQLite', 'React', 'TypeScript', 'MapLibre GL JS', 'Terra Draw', 'Recharts', 'Docker'],
+      keywords: ['mountaineering', 'hiking', 'route planning', 'lidar', 'pathfinding', 'geospatial', 'alps', 'dem', 'fastapi'],
       category: 'personal',
-      status: 'paused',
+      status: 'in-progress',
       period: '2025 - 2026',
       location: { en: 'Personal project', fr: 'Projet personnel' },
-      image: '/images/alpineRoute.webp',
+      image: '/images/alpineRoute_requin.webp',
       imageAlt: {
-        en: 'Topographic map showing a computed mountaineering route',
-        fr: 'Carte topographique montrant un itinéraire alpiniste calculé',
+        en: 'AlpineRoute showing a computed mountain route on a topographic map',
+        fr: 'AlpineRoute affichant un itinéraire de montagne calculé sur une carte topographique',
       },
       media: [
         {
-          src: '/images/alpineRoute.webp',
-          alt: { en: 'Topographic map showing a computed mountaineering route', fr: 'Carte topographique montrant un itinéraire alpiniste calculé' },
-          caption: { en: 'A route computed by AlpineRoute on a topographic base map, with the settings panel on the left.', fr: 'Un itinéraire calculé par AlpineRoute sur fond topographique, avec le panneau de réglages à gauche.' },
+          src: '/images/alpineRoute_requin.webp',
+          alt: { en: 'AlpineRoute showing a computed mountain route on a topographic map', fr: 'AlpineRoute affichant un itinéraire de montagne calculé sur une carte topographique' },
+          caption: { en: 'A route computed by AlpineRoute, from Montenvers to the Requin hut in mountaineering mode, on the Plan IGN base map.', fr: 'Un itinéraire calculé par AlpineRoute, du Montenvers au refuge du Requin en mode alpinisme, sur le fond de carte Plan IGN.' },
           frame: 'interface',
         },
       ],
@@ -292,8 +308,8 @@ Les métadonnées des films sont récupérées depuis l'API TMDb (The Movie Data
       id: 'time-predict',
       title: { en: 'TimePredict', fr: 'TimePredict' },
       description: {
-        en: 'Trail running time prediction: route, weather, physiology and nutrition combined into one race report, online since September 2026.',
-        fr: 'Prédiction de temps en trail running : parcours, météo, physiologie et nutrition réunis dans un rapport de course, en ligne depuis septembre 2026.',
+        en: 'Trail running time prediction: route, weather, physiology and nutrition combined into one race report. Stopped in October 2026.',
+        fr: 'Prédiction de temps en trail running : parcours, météo, physiologie et nutrition réunis dans un rapport de course. Arrêté en octobre 2026.',
       },
       subtitle: {
         en: 'Predicting a trail race time, and saying what the calculation does not know',
@@ -309,8 +325,8 @@ Les métadonnées des films sont récupérées depuis l'API TMDb (The Movie Data
           fr: `La première version assemblait de nombreux petits modules écrits séparément. Une fois réunis, ils cumulaient des erreurs invisibles : une table allure-pente codée en dur, fausse de 30 à 50 %, et un module météo qui échouait en silence (aucun calcul de confort thermique réussi sur six tentatives). J'ai repris le projet à zéro en ne gardant que les calculs qui tenaient, cette fois validés ensemble sur des données réelles.`,
         },
         whatIBuilt: {
-          en: `The pace-per-slope curve is fitted on 26,301 segments of 100 m taken from 275 real activities, with a confidence interval computed by bootstrap. The calculation engine is pure Python, exposed by a FastAPI API to a Next.js portal; the report comes out as a web page and as a PDF. The weather comes from Open-Meteo, at the expected passing time at each point, and the WBGT heat-stress index follows the reference formula of the Australian Bureau of Meteorology. The app runs on a VPS with Docker Compose and Caddy, online since September 2026 with sign-up by email link. An analysis takes about 0.1 s, and the load test holds 10 simultaneous users without a failure.`,
-          fr: `La courbe allure-pente est ajustée sur 26 301 segments de 100 m tirés de 275 activités réelles, avec un intervalle de confiance calculé par bootstrap. Le moteur de calcul est écrit en Python pur et exposé par une API FastAPI à un portail Next.js ; le rapport sort en page web et en PDF. La météo vient d'Open-Meteo, à l'heure de passage prévue en chaque point, et l'indice de stress thermique WBGT suit la formule de référence du Bureau of Meteorology australien. L'application tourne sur un VPS avec Docker Compose et Caddy, en ligne depuis septembre 2026 avec une inscription par lien e-mail. Une analyse prend environ 0,1 s, et le test de charge tient 10 utilisateurs simultanés sans échec.`,
+          en: `The pace-per-slope curve is fitted on 26,301 segments of 100 m taken from 275 real activities, with a confidence interval computed by bootstrap. The calculation engine is pure Python, exposed by a FastAPI API to a Next.js portal; the report comes out as a web page and as a PDF. The weather comes from Open-Meteo, at the expected passing time at each point, and the WBGT heat-stress index follows the reference formula of the Australian Bureau of Meteorology. The app went online in September 2026 on a VPS, with Docker Compose, Caddy and sign-up by email link. An analysis took about 0.1 s, and the load test held 10 simultaneous users without a failure.`,
+          fr: `La courbe allure-pente est ajustée sur 26 301 segments de 100 m tirés de 275 activités réelles, avec un intervalle de confiance calculé par bootstrap. Le moteur de calcul est écrit en Python pur et exposé par une API FastAPI à un portail Next.js ; le rapport sort en page web et en PDF. La météo vient d'Open-Meteo, à l'heure de passage prévue en chaque point, et l'indice de stress thermique WBGT suit la formule de référence du Bureau of Meteorology australien. L'application a été mise en ligne en septembre 2026 sur un VPS, avec Docker Compose, Caddy et une inscription par lien e-mail. Une analyse prenait environ 0,1 s, et le test de charge tenait 10 utilisateurs simultanés sans échec.`,
         },
       },
       results: [
@@ -319,13 +335,17 @@ Les métadonnées des films sont récupérées depuis l'API TMDb (The Movie Data
         { label: { en: 'Simultaneous users', fr: 'Utilisateurs simultanés' }, value: '10', note: { en: 'load test on a 2 vCore, 4 GB VPS, 0 failures', fr: 'test de charge sur un VPS 2 vCores et 4 Go, 0 échec' } },
       ],
       limits: {
-        en: `Accuracy remains to be shown. On seven of my own races, each predicted only from the earlier ones, the mean error of the predicted time is 15%, and a simple Riegel formula does slightly better (13.9%). Eight races from a single runner are not enough to conclude: it will take data from other runners. The announced range does cover all eight races, but it is still too wide to set a pace.`,
-        fr: `La précision reste à démontrer. Sur sept de mes propres courses, chacune prédite à partir des seules précédentes, l'erreur moyenne du temps prédit est de 15 %, et une simple formule de Riegel fait un peu mieux (13,9 %). Huit courses d'un seul coureur ne suffisent pas à conclure : il faudra des données d'autres coureurs. La fourchette annoncée couvre bien les huit courses, mais elle reste trop large pour guider une allure.`,
+        en: `Development of TimePredict stopped in October 2026 and the app is no longer online. Some of the principles it used for fuelling and for checking elevation data were carried over to [Paceward](/en/projects/personal/paceward), which does not include trail time prediction.
+
+The accuracy of the model could not be demonstrated before the project ended. On seven of my own races, each predicted only from the earlier ones, the mean error of the predicted time is 15%, and a simple Riegel formula does slightly better (13.9%). Eight races from a single runner were not enough to conclude, and data from other runners would have been needed. The announced range did cover all eight races, but it was too wide to set a pace.`,
+        fr: `Le développement de TimePredict s'est arrêté en octobre 2026 et l'application n'est plus en ligne. Certains principes utilisés pour le ravitaillement et le contrôle du dénivelé ont été repris dans [Paceward](/fr/projects/personal/paceward), qui n'intègre pas la prédiction de temps en trail.
+
+La précision du modèle n'a pas pu être démontrée avant l'arrêt du projet. Sur sept de mes propres courses, chacune prédite à partir des seules précédentes, l'erreur moyenne du temps prédit est de 15 %, et une simple formule de Riegel fait un peu mieux (13,9 %). Huit courses d'un seul coureur ne suffisaient pas à conclure, et il aurait fallu des données provenant d'autres coureurs. La fourchette annoncée couvrait bien les huit courses, mais elle était trop large pour guider une allure.`,
       },
       technologies: ['Python', 'uv', 'FastAPI', 'Next.js', 'SQLite', 'Rasterio', 'OSMnx', 'GeoPandas', 'pvlib', 'thermofeel', 'gpxpy', 'Docker'],
       keywords: ['trail running', 'weather', 'gpx', 'utci', 'python', 'forecast', 'thermal analysis'],
       category: 'personal',
-      status: 'in-progress',
+      status: 'archived',
       period: '2025 - 2026',
       location: { en: 'Personal project', fr: 'Projet personnel' },
       image: '/images/timepredict.webp',
@@ -343,7 +363,6 @@ Les métadonnées des films sont récupérées depuis l'API TMDb (The Movie Data
           height: 770,
         },
       ],
-      links: [{ type: 'demo', url: 'https://timepredict.samuel-lecomte.fr/', label: { en: 'Open the app', fr: 'Ouvrir l\'application' } }],
       visible: true,
       dateCreated: '2025-11-27',
       periodStart: '2025-11',
@@ -393,7 +412,7 @@ Un service de notifications par email interne à Jellyfin : une newsletter des n
       keywords: ['jellyfin', 'plugin', 'homelab', 'self-hosted', 'csharp', 'dotnet'],
       category: 'personal',
       status: 'in-progress',
-      period: { en: 'July - October 2026', fr: 'Juillet - octobre 2026' },
+      period: { en: 'Since July 2026', fr: 'Depuis juillet 2026' },
       location: { en: 'Personal project', fr: 'Projet personnel' },
       image: '/images/jellyux.webp',
       imageAlt: {
@@ -459,6 +478,133 @@ L'application fonctionne entièrement hors ligne : aucun serveur, aucun cloud, a
       links: [{ type: 'release', url: 'https://github.com/Samuellct/Delivr/releases', label: { en: 'Releases (APK)', fr: 'Versions (APK)' } }],
       dateCreated: '2026-07-06',
       periodStart: '2026-07',
+    },
+    'paceward': {
+      id: 'paceward',
+      title: { en: 'Paceward', fr: 'Paceward' },
+      description: {
+        en: `Web and Android app that collects the data from a running watch, has it analysed by an AI and builds a training plan suited to the runner`,
+        fr: `Application web et Android qui récupère les données d'une montre de sport, les fait analyser par une IA et construit un plan d'entraînement adapté au coureur`,
+      },
+      subtitle: {
+        en: `Watch Data Analysis and Training Plans for Running`,
+        fr: `Analyse des données de montre et plans d'entraînement pour la course à pied`,
+      },
+      sections: {
+        context: {
+          en: `I developed Paceward to make better use of the data recorded by my running watch, which covers training sessions as well as sleep, heart rate and recovery. The app gathers this data in a single interface and uses it to analyse my training, prepare my races and adapt the sessions to my current fitness.`,
+          fr: `J'ai développé Paceward pour mieux exploiter les données enregistrées par ma montre de course à pied, qui portent aussi bien sur les séances que sur le sommeil, la fréquence cardiaque et la récupération. L'application rassemble ces données dans une seule interface et s'en sert pour analyser mon entraînement, préparer mes courses et adapter les séances à ma forme du moment.`,
+        },
+        approach: {
+          en: `The project is built on an interface and a backend that process a continuous flow of data coming from the watch. The server retrieves new measurements every day and each time the app is opened, through the official COROS MCP server (Model Context Protocol, a standard that connects data sources to AI models) or through the Garmin API depending on the watch. It then stores them in an SQLite database and prepares them for display and analysis.
+
+The analysis itself relies on Claude, Anthropic's AI model, which has been part of the project since its design. The server, which runs in a Docker container on my VPS, sends it a summary of the relevant data whenever a session has to be analysed, the advice of the day prepared, the week reviewed or a question answered. The figures quoted in its answers are inserted by the server from the recorded measurements, and each answer is checked before being displayed.`,
+          fr: `Le projet repose sur une interface et un backend qui traitent un flux continu de données provenant de la montre. Le serveur récupère les nouvelles mesures chaque jour et à chaque ouverture de l'application, en passant par le serveur MCP officiel de COROS (Model Context Protocol, un standard qui relie des sources de données aux modèles d'IA) ou par l'API de Garmin selon la montre utilisée. Il les enregistre ensuite dans une base SQLite et les prépare pour l'affichage et l'analyse.
+
+L'analyse s'appuie sur Claude, le modèle d'IA d'Anthropic, qui fait partie intégrante du projet depuis sa conception. Le serveur, installé dans un conteneur Docker sur mon VPS, lui transmet un résumé des données utiles lorsqu'il faut analyser une séance, préparer le conseil du jour, faire le bilan de la semaine ou répondre à une question. Les valeurs chiffrées citées dans ses réponses sont insérées par le serveur à partir des mesures enregistrées, et chaque réponse est contrôlée avant d'être affichée.`,
+        },
+        whatIBuilt: {
+          en: `The web interface is developed with React and communicates with a TypeScript backend based on Hono. A native Android version, written in Kotlin with Jetpack Compose, uses the same server and displays the same information. Both give access to the morning report, the history of training sessions, long-term trends and the current training plan.
+
+The plan is generated from the target race, the days available for training and the runner's history, by applying a set of training rules whose sources are documented in the project. It can be adjusted along the way in case of fatigue, pain or illness, and the upcoming sessions can be sent to the watch after a preview has been approved in the app. Some of the principles used for nutrition during a race and for checking elevation data come from [TimePredict](/en/projects/personal/time-predict), an earlier project that is now archived.`,
+          fr: `L'interface web est développée avec React et communique avec un backend TypeScript basé sur Hono. Une version Android native, écrite en Kotlin avec Jetpack Compose, utilise le même serveur et affiche les mêmes informations. Les deux donnent accès au bilan du matin, à l'historique des séances, aux tendances sur le long terme et au plan d'entraînement en cours.
+
+Le plan est généré à partir de la course visée, des jours disponibles pour s'entraîner et de l'historique du coureur, en appliquant un ensemble de règles d'entraînement dont les sources sont documentées dans le projet. Il peut être ajusté en cours de route en cas de fatigue, de douleur ou de maladie, et les prochaines séances peuvent être envoyées sur la montre après validation d'un aperçu dans l'application. Certains principes utilisés pour la nutrition pendant une course et le contrôle du dénivelé viennent de [TimePredict](/fr/projects/personal/time-predict), un projet antérieur aujourd'hui archivé.`,
+        },
+      },
+      limits: {
+        en: `To answer a question, the coach currently relies on a summary of the data prepared by the server, which limits its answers on older training sessions. The next step is to let it search the runner's full history by itself.
+
+The plans are also better suited to long distances, from the half marathon upwards, because the first sessions I designed come from my own experience of these races. I plan to add sessions specific to the 5 km and the 10 km, with more work at race pace.`,
+        fr: `Pour répondre à une question, le coach s'appuie aujourd'hui sur un résumé des données préparé par le serveur, ce qui limite ses réponses sur les séances plus anciennes. La prochaine étape est de lui permettre de chercher lui-même dans tout l'historique du coureur.
+
+Les plans sont également plus adaptés aux longues distances, à partir du semi-marathon, car les premières séances que j'ai conçues viennent de mon expérience sur ces courses. Je prévois d'ajouter des séances propres au 5 km et au 10 km, avec davantage de travail à l'allure de course.`,
+      },
+      technologies: ['TypeScript', 'React', 'Vite', 'Hono', 'SQLite', 'Kotlin', 'Jetpack Compose', 'Claude API', 'Docker', 'GitHub Actions'],
+      keywords: ['running', 'training plan', 'coros', 'garmin', 'ai coach', 'claude', 'mcp', 'pwa', 'android'],
+      category: 'personal',
+      status: 'in-progress',
+      period: { en: 'Since November 2026', fr: 'Depuis novembre 2026' },
+      location: { en: 'Personal project', fr: 'Projet personnel' },
+      image: '/images/paceward.webp',
+      imageAlt: {
+        en: 'Three screens of the Paceward Android app: morning report, run details, and advice from the coach',
+        fr: 'Trois écrans de l\'application Android Paceward : bilan du matin, détail d\'une course, et conseil du coach',
+      },
+      media: [
+        {
+          src: '/images/paceward.webp',
+          alt: { en: 'Three screens of the Paceward Android app: morning report, run details, and advice from the coach', fr: 'Trois écrans de l\'application Android Paceward : bilan du matin, détail d\'une course, et conseil du coach' },
+          caption: { en: 'Morning report, a session and the coach in Paceward, with made-up data.', fr: 'Bilan du matin, séance et coach dans Paceward, avec des données inventées.' },
+          frame: 'interface',
+        },
+      ],
+      dateCreated: '2026-11-11',
+      periodStart: '2026-11',
+    },
+    'odalo': {
+      id: 'odalo',
+      title: { en: 'Odalo', fr: 'Odalo' },
+      description: {
+        en: `Android app for tracking a car's fill-ups, fuel consumption and expenses, with automatic recording of trips over Bluetooth`,
+        fr: `Application Android pour suivre les pleins, la consommation et les dépenses d'une voiture, avec un enregistrement automatique des trajets par Bluetooth`,
+      },
+      subtitle: {
+        en: `Fuel, Trip and Expense Tracking for a Car`,
+        fr: `Suivi des pleins, des trajets et des dépenses d'une voiture`,
+      },
+      sections: {
+        context: {
+          en: `I developed Odalo to track the use and the real cost of my car. The app I had been using to log my fill-ups had many menus and settings that I did not need, and some of its features required payment. I therefore wanted a simpler tool, built around the three things I look at most, namely fuel, trips and all the expenses related to the car.`,
+          fr: `J'ai développé Odalo pour suivre l'utilisation et le coût réel de ma voiture. L'application que j'utilisais pour noter mes pleins comportait beaucoup de menus et de réglages dont je n'avais pas besoin, et certaines de ses fonctions étaient payantes. J'ai donc voulu un outil plus simple, construit autour des trois informations que je consulte le plus, à savoir le carburant, les trajets et l'ensemble des dépenses liées à la voiture.`,
+        },
+        approach: {
+          en: `The main idea was to reduce manual entry as much as possible. Trips are recorded without having to open the app, and each one can then be found in a list with its route on a map. For fill-ups, a photo of the receipt is enough to fill in most of the form, which only has to be checked before saving.
+
+Expenses are grouped in one place, whether they concern insurance, maintenance, tolls or parking. They are added to the cost of fuel to give the real cost of the car, over a calendar year or an insurance year. Average consumption is calculated from one full tank to the next, so that partial fill-ups do not distort the result.`,
+          fr: `L'idée principale était de réduire au maximum la saisie manuelle. Les trajets sont enregistrés sans avoir à ouvrir l'application, et chacun se retrouve ensuite dans une liste avec son itinéraire sur une carte. Pour les pleins, une photo du ticket suffit à remplir l'essentiel du formulaire, qu'il reste seulement à vérifier avant de l'enregistrer.
+
+Les dépenses sont regroupées au même endroit, qu'il s'agisse de l'assurance, de l'entretien, des péages ou du stationnement. Elles s'ajoutent au carburant pour donner le coût réel de la voiture, sur une année civile ou sur une année d'assurance. La consommation moyenne est calculée d'un plein complet à l'autre, afin que les pleins partiels ne faussent pas le résultat.`,
+        },
+        whatIBuilt: {
+          en: `The app is developed in Kotlin with Jetpack Compose for the interface and Room for local data storage. Trips are recorded automatically by a background service that starts when the phone connects to the car's Bluetooth and stops a short time after it disconnects, which keeps a brief connection loss from splitting a trip in two. The least accurate GPS points are filtered out, and the others are saved as they arrive so that the trip is kept if the app closes unexpectedly.
+
+A fill-up can be entered by hand or pre-filled from a photo of the receipt, using on-device text recognition with Google's ML Kit. Trips are displayed on a map with MapLibre, which is the only feature that needs an internet connection. All the data can be saved in a ZIP archive or exported to CSV.`,
+          fr: `L'application est développée en Kotlin avec Jetpack Compose pour l'interface et Room pour le stockage local des données. Les trajets sont enregistrés automatiquement par un service en arrière-plan, qui démarre lorsque le téléphone se connecte au Bluetooth de la voiture et s'arrête peu de temps après la déconnexion, ce qui évite qu'une brève perte de connexion ne coupe un trajet en deux. Les points GPS les moins précis sont filtrés, et les autres sont enregistrés au fur et à mesure pour conserver le trajet si l'application se ferme de manière inattendue.
+
+Un plein peut être saisi à la main ou prérempli à partir d'une photo du ticket, grâce à la reconnaissance de texte du ML Kit de Google qui fonctionne directement sur le téléphone. Les trajets sont affichés sur une carte avec MapLibre, seule fonction qui nécessite une connexion internet. L'ensemble des données peut être sauvegardé dans une archive ZIP ou exporté au format CSV.`,
+        },
+      },
+      limits: {
+        en: `Consumption can only be calculated between two full tanks, so the app gives few results to drivers who often fill up partially. The next version will display an approximate consumption in this case, along with reminders for upcoming car deadlines.
+
+Odalo is currently in internal testing on Google Play. Its public release depends on Google, which requires a test with at least 12 people over 14 days before reviewing the request.`,
+        fr: `La consommation ne peut être calculée qu'entre deux pleins complets, ce qui donne peu de résultats lorsque l'on fait souvent des pleins partiels. La prochaine version affichera une consommation approchée dans ce cas, ainsi que des rappels pour les échéances de la voiture.
+
+Odalo est actuellement en test interne sur Google Play. Sa publication dépend de Google, qui impose un test avec au moins 12 personnes pendant 14 jours avant d'examiner la demande.`,
+      },
+      technologies: ['Kotlin', 'Jetpack Compose', 'Room', 'ML Kit', 'MapLibre', 'GitHub Actions'],
+      keywords: ['android', 'kotlin', 'jetpack compose', 'gps', 'bluetooth', 'ocr', 'offline-first', 'car'],
+      category: 'personal',
+      status: 'in-progress',
+      period: { en: 'Since December 2026', fr: 'Depuis décembre 2026' },
+      location: { en: 'Personal project', fr: 'Projet personnel' },
+      image: '/images/odalo.webp',
+      imageAlt: {
+        en: 'Three screens of the Odalo Android app: average consumption and monthly costs, list of fill-ups, and a trip on a map',
+        fr: 'Trois écrans de l\'application Android Odalo : consommation moyenne et coût par mois, liste des pleins, et un trajet sur une carte',
+      },
+      media: [
+        {
+          src: '/images/odalo.webp',
+          alt: { en: 'Three screens of the Odalo Android app: average consumption and monthly costs, list of fill-ups, and a trip on a map', fr: 'Trois écrans de l\'application Android Odalo : consommation moyenne et coût par mois, liste des pleins, et un trajet sur une carte' },
+          caption: { en: 'Dashboard, fill-ups and a recorded trip in Odalo, with made-up data.', fr: 'Accueil, pleins et trajet enregistré dans Odalo, avec des données inventées.' },
+          frame: 'interface',
+        },
+      ],
+      gitHubUrl: 'https://github.com/Samuellct/odalo',
+      dateCreated: '2026-12-10',
+      periodStart: '2026-12',
     },
   },
   academic: {
@@ -965,7 +1111,7 @@ export const getAllProjects = (): ProjectData[] => {
 
 // The four projects of the hero, in slot order (P15-D5). The slots stay automatic:
 // a hidden or missing id is skipped.
-const FEATURED_PROJECT_IDS = ['alpine-route', 'time-predict', 'jellyux', 'internship-m2']
+const FEATURED_PROJECT_IDS = ['alpine-route', 'paceward', 'jellyux', 'internship-m2']
 
 export const getFeaturedProjects = (): ProjectData[] => {
   const all = getAllProjects()
