@@ -5,6 +5,12 @@ Toutes les modifications notables apportées à ce projet sont documentées dans
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 et ce projet respecte les règles du [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.10.2](https://github.com/Samuellct/portfolio-2026/compare/v5.10.1...v5.10.2) (2026-12-29)
+
+### Corrigé
+
+* **projects:** correct outdated periods and descriptions ([fc03038](https://github.com/Samuellct/portfolio-2026/commit/fc03038d1fcae9c9d5a460c7c28ea4de24e23efd))
+
 ## [5.10.1](https://github.com/Samuellct/portfolio-2026/compare/v5.10.0...v5.10.1) (2026-12-29)
 
 ### Corrigé
