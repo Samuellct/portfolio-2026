@@ -16,6 +16,7 @@ import ScrollIndicator from '@/components/about/ScrollIndicator'
 import { useLocale, useTranslations } from 'next-intl'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { useSmoothScroll } from '@/context/SmoothScrollContext'
+import { announceScrollShift } from '@/lib/scrollShift'
 import { PAGE_BG } from '@/lib/theme'
 import { cn } from '@/lib/cn'
 import { RESUME_PATH, SOCIAL } from '@/lib/constants'
@@ -423,6 +424,7 @@ export default function AboutView({
     // before the refresh, so the triggers below are measured at the right
     // position; again after it, since the refresh restores the scroll position
     // it recorded
+    if (removed > 0) announceScrollShift(-removed)
     compensateScroll()
     ScrollTrigger.refresh()
     if (focused && focused !== document.body && focused.isConnected && document.activeElement !== focused) {
@@ -629,9 +631,14 @@ export default function AboutView({
   const jobs = experiences.filter((e) => e.level === 1)
   const otherJobs = experiences.filter((e) => e.level === 2 && !e.student)
   const studentJobs = experiences.filter((e) => e.level === 2 && e.student)
-  const expItemProgress = [...jobs, ...internships].map((_, i) =>
-    Math.max(0, Math.min(1, (experienceProgress - 0.3 - i * 0.15) / 0.25))
-  )
+  // The blocks print one after the other; the step depends on their number, so
+  // that the last one is complete when the pin ends (progress 1)
+  const cardCount = jobs.length + internships.length
+  // one item per card, then the disclosure
+  const step = 0.45 / Math.max(1, cardCount)
+  const reveal = (i: number) => Math.max(0, Math.min(1, (experienceProgress - 0.3 - i * step) / 0.25))
+  const expItemProgress = [...jobs, ...internships].map((_, i) => reveal(i))
+  const disclosureProgress = reveal(cardCount)
 
   // ============================================
   // STACK SECTION CALCULATIONS
@@ -869,9 +876,11 @@ export default function AboutView({
             </div>
 
             {/* Other work experience: native disclosure, open without JS, outside the
-                animation (V6-ABT-05, V6-ABT-06) */}
+                card grid (V6-ABT-05, V6-ABT-06). Revealed with the section, only while
+                scripting runs: without JavaScript it stays visible */}
             <details
-              className="group mt-10 border-t border-accent-line"
+              className="group mt-10 border-t border-accent-line [@media(scripting:enabled)]:opacity-[var(--reveal)]"
+              style={{ '--reveal': disclosureProgress } as CSSProperties}
               onClick={(event) => {
                 // the section must be played before it grows, or its pin would shift
                 if ((event.target as HTMLElement).closest('summary')) releasePins([0, 1], true)

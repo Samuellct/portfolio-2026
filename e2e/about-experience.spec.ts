@@ -21,3 +21,31 @@ test('About experience: the disclosure opens from the keyboard', async ({ page }
     await expect(card).toHaveCSS('opacity', '1')
   }
 })
+
+// V7-ABT-01: on desktop, the start of the experience pin shows the heading
+// alone; no block below it may show before the cards do.
+test('About experience: no block shows alone at the start of the pin', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'pins only run on desktop')
+  await page.goto('/fr/about', { waitUntil: 'networkidle' })
+  const section = page.locator('#about-experience')
+  // cards and the disclosure (its own lines are folded away while closed)
+  const opacities = () =>
+    section.locator('[data-experience]:not(li), summary').evaluateAll((nodes) =>
+      nodes.map((el) => {
+        let opacity = 1
+        for (let a: Element | null = el; a; a = a.parentElement) opacity *= Number(getComputedStyle(a).opacity)
+        return Math.round(opacity * 100) / 100
+      }),
+    )
+  const top = await section.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY))
+  await page.evaluate((y) => window.scrollTo(0, y), top)
+  await expect.poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0)
+  await page.waitForTimeout(300)
+  const atStart = await opacities()
+  expect(atStart).toHaveLength(5)
+  expect(atStart).toEqual([0, 0, 0, 0, 0])
+
+  // once played, everything is shown
+  await page.evaluate((y) => window.scrollTo(0, y), top + 1400)
+  await expect.poll(opacities).toEqual([1, 1, 1, 1, 1])
+})

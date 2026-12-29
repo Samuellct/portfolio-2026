@@ -9,6 +9,7 @@ import FullscreenMenu from '@/components/navigation/FullscreenMenu'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher'
 import { useTranslations } from 'next-intl'
 import { BAR_SKY } from '@/lib/starBand'
+import { onScrollShift } from '@/lib/scrollShift'
 
 export default function NavBar() {
   const tNav = useTranslations('nav')
@@ -64,8 +65,15 @@ export default function NavBar() {
       lastY = y
     }
 
+    // the page moving its own scroll position is not a scroll up
+    const offScrollShift = onScrollShift((delta) => {
+      lastY += delta
+    })
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    return () => {
+      offScrollShift()
+      window.removeEventListener('scroll', handleScroll)
+    }
   }, [])
   
   // Close menu on route change
