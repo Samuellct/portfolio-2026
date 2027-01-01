@@ -5,6 +5,12 @@ Toutes les modifications notables apportées à ce projet sont documentées dans
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 et ce projet respecte les règles du [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.11.0](https://github.com/Samuellct/portfolio-2026/compare/v5.10.4...v5.11.0) (2027-01-01)
+
+### Ajouté
+
+* **about:** choose which work experience is shown and link the Paceward website ([87408b4](https://github.com/Samuellct/portfolio-2026/commit/87408b46bc0889cec9d339edd8435b0d23eb754b))
+
 ## [5.10.4](https://github.com/Samuellct/portfolio-2026/compare/v5.10.3...v5.10.4) (2026-12-29)
 
 ### Corrigé

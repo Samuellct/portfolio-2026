@@ -1,6 +1,6 @@
 {
   "name": "samuel-lecomte-portfolio",
-  "version": "5.10.4",
+  "version": "5.11.0",
   "private": true,
   "packageManager": "npm@10.9.9",
   "scripts": {
