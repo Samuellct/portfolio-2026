@@ -539,6 +539,7 @@ Les plans sont également plus adaptés aux longues distances, à partir du semi
           frame: 'interface',
         },
       ],
+      links: [{ type: 'demo', url: 'https://paceward.samuel-lecomte.fr/', label: { en: 'Paceward website', fr: 'Site de Paceward' } }],
       dateCreated: '2026-11-11',
       periodStart: '2026-11',
     },

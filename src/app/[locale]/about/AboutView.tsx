@@ -790,11 +790,13 @@ export default function AboutView({
         {/* ============================================ */}
         {/* SECTION 002 - EXPERIENCE */}
         {/* ============================================ */}
+        {/* Top-aligned: centred, a section shorter than the screen would move when
+            the disclosure below opens */}
         <section
           ref={experienceSectionRef}
           id={SECTION_IDS[1]}
           tabIndex={-1}
-          className="lg:min-h-screen flex items-center outline-none px-6 md:px-12 lg:px-16 py-16 lg:py-24"
+          className="lg:min-h-screen flex items-start outline-none px-6 md:px-12 lg:px-16 py-16 lg:py-24"
         >
           <div className="max-w-5xl mx-auto w-full">
             {/* Title */}
@@ -808,29 +810,31 @@ export default function AboutView({
             </div>
 
             {/* Jobs: low cards, a sentence instead of figures (P14-D15) */}
-            <div className="grid md:grid-cols-2 gap-6 mb-6">
-              {jobs.map((job, index) => (
-                <article
-                  key={job.id}
-                  data-experience={job.id}
-                  className="flex flex-col px-6 py-[18px] border border-riso-blue/50"
-                  style={{
-                    opacity: expItemProgress[index],
-                    transform: `translateY(${30 - expItemProgress[index] * 30}px)`,
-                  }}
-                >
-                  <p className="text-meta tracking-wider uppercase text-muted mb-3">
-                    {[getLocalizedField(job.period, locale), job.organisation, job.place].filter(Boolean).join(' · ')}
-                  </p>
-                  <h3 className="font-display uppercase font-black text-lg md:text-xl leading-tight tracking-wide mb-2">
-                    {getLocalizedField(job.role, locale)}
-                  </h3>
-                  <p className="text-sm text-muted leading-relaxed prose-body">
-                    {getLocalizedField(job.summary, locale)}
-                  </p>
-                </article>
-              ))}
-            </div>
+            {jobs.length > 0 && (
+              <div className="grid md:grid-cols-2 gap-6 mb-6">
+                {jobs.map((job, index) => (
+                  <article
+                    key={job.id}
+                    data-experience={job.id}
+                    className="flex flex-col px-6 py-[18px] border border-riso-blue/50"
+                    style={{
+                      opacity: expItemProgress[index],
+                      transform: `translateY(${30 - expItemProgress[index] * 30}px)`,
+                    }}
+                  >
+                    <p className="text-meta tracking-wider uppercase text-muted mb-3">
+                      {[getLocalizedField(job.period, locale), job.organisation, job.place].filter(Boolean).join(' · ')}
+                    </p>
+                    <h3 className="font-display uppercase font-black text-lg md:text-xl leading-tight tracking-wide mb-2">
+                      {getLocalizedField(job.role, locale)}
+                    </h3>
+                    <p className="text-sm text-muted leading-relaxed prose-body">
+                      {getLocalizedField(job.summary, locale)}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
 
             {/* Internships: the frame printed a second time in pink, off register (P14-D15) */}
             <div className="grid md:grid-cols-2 gap-6">
@@ -899,29 +903,37 @@ export default function AboutView({
             {/* Other work experience: native disclosure, open without JS, outside the
                 card grid (V6-ABT-05, V6-ABT-06). Revealed with the section, only while
                 scripting runs: without JavaScript it stays visible */}
-            <details
-              className="group mt-10 border-t border-accent-line [@media(scripting:enabled)]:opacity-[var(--reveal)] [@media(scripting:enabled)]:[pointer-events:var(--reveal-events)]"
-              style={{
-                '--reveal': disclosureProgress,
-                '--reveal-events': disclosureProgress === 0 ? 'none' : 'auto',
-              } as CSSProperties}
-              onToggle={() => ScrollTrigger.refresh()}
-            >
-              <summary className="flex items-center gap-4 min-h-14 py-3 border-b border-accent-line cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-white/[0.04] transition-colors">
-                <h3 className="text-sm font-bold tracking-caps uppercase">{tAbout('experience.others.title')}</h3>
-                <span className="ml-auto whitespace-nowrap font-mono text-xs text-muted">
-                  {tAbout('experience.others.count', { count: otherJobs.length + studentJobs.length })}
-                </span>
-                <ChevronDown aria-hidden="true" size={18} className="shrink-0 transition-transform duration-300 group-open:rotate-180" />
-              </summary>
-              <ul>
-                {otherJobs.map((job) => <OtherJob key={job.id} job={job} />)}
-              </ul>
-              <h4 className="mt-7 text-xs tracking-caps-wide uppercase text-muted">{tAbout('experience.others.student')}</h4>
-              <ul>
-                {studentJobs.map((job) => <OtherJob key={job.id} job={job} />)}
-              </ul>
-            </details>
+            {otherJobs.length + studentJobs.length > 0 && (
+              <details
+                className="group mt-10 border-t border-accent-line [@media(scripting:enabled)]:opacity-[var(--reveal)] [@media(scripting:enabled)]:[pointer-events:var(--reveal-events)]"
+                style={{
+                  '--reveal': disclosureProgress,
+                  '--reveal-events': disclosureProgress === 0 ? 'none' : 'auto',
+                } as CSSProperties}
+                onToggle={() => ScrollTrigger.refresh()}
+              >
+                <summary className="flex items-center gap-4 min-h-14 py-3 border-b border-accent-line cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-white/[0.04] transition-colors">
+                  <h3 className="text-sm font-bold tracking-caps uppercase">{tAbout('experience.others.title')}</h3>
+                  <span className="ml-auto whitespace-nowrap font-mono text-xs text-muted">
+                    {tAbout('experience.others.count', { count: otherJobs.length + studentJobs.length })}
+                  </span>
+                  <ChevronDown aria-hidden="true" size={18} className="shrink-0 transition-transform duration-300 group-open:rotate-180" />
+                </summary>
+                {otherJobs.length > 0 && (
+                  <ul>
+                    {otherJobs.map((job) => <OtherJob key={job.id} job={job} />)}
+                  </ul>
+                )}
+                {studentJobs.length > 0 && (
+                  <>
+                    <h4 className="mt-7 text-xs tracking-caps-wide uppercase text-muted">{tAbout('experience.others.student')}</h4>
+                    <ul>
+                      {studentJobs.map((job) => <OtherJob key={job.id} job={job} />)}
+                    </ul>
+                  </>
+                )}
+              </details>
+            )}
           </div>
         </section>
 

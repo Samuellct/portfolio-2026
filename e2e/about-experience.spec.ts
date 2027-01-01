@@ -1,4 +1,23 @@
 import { expect, test } from '@playwright/test'
+import { experiences } from '../src/lib/experience'
+
+// Counts follow the `visible` flags, so hiding an entry never breaks the suite
+const shown = experiences.filter((e) => e.visible !== false)
+const hidden = experiences.filter((e) => e.visible === false)
+const INTERNSHIPS = 2
+// job cards, internship cards, then the disclosure
+const BLOCKS = shown.filter((e) => e.level === 1).length + INTERNSHIPS + 1
+
+test('About experience: hidden entries are absent from the served page', async ({ request }) => {
+  for (const locale of ['fr', 'en'] as const) {
+    const html = await (await request.get(`/${locale}/about`)).text()
+    for (const entry of shown) expect(html).toContain(`data-experience="${entry.id}"`)
+    for (const entry of hidden) {
+      expect(html).not.toContain(`data-experience="${entry.id}"`)
+      expect(html).not.toContain(entry.organisation)
+    }
+  }
+})
 
 // V6-ABT-05, V6-ABT-06: the other work experience opens from the keyboard,
 // keeps the focus and never hides what the section already revealed.
@@ -13,7 +32,7 @@ test('About experience: the disclosure opens from the keyboard', async ({ page }
   await page.keyboard.press('Enter')
 
   await expect(section.locator('details')).toHaveAttribute('open', '')
-  await expect(others).toHaveCount(4)
+  await expect(others).toHaveCount(shown.filter((e) => e.level === 2).length)
   await expect(others.first()).toBeVisible()
   await expect(summary).toBeFocused()
   // Opening plays the section: every card is shown at its final state
@@ -42,12 +61,12 @@ test('About experience: no block shows alone at the start of the pin', async ({ 
   await expect.poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0)
   await page.waitForTimeout(300)
   const atStart = await opacities()
-  expect(atStart).toHaveLength(5)
-  expect(atStart).toEqual([0, 0, 0, 0, 0])
+  expect(atStart).toHaveLength(BLOCKS)
+  expect(atStart).toEqual(Array(BLOCKS).fill(0))
 
   // once played, everything is shown
   await page.evaluate((y) => window.scrollTo(0, y), top + 1400)
-  await expect.poll(opacities).toEqual([1, 1, 1, 1, 1])
+  await expect.poll(opacities).toEqual(Array(BLOCKS).fill(1))
 })
 
 test.describe('without JavaScript', () => {

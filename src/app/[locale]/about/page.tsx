@@ -31,7 +31,7 @@ export default function AboutPage() {
   return (
     <AboutView
       internships={internships}
-      experiences={experiences}
+      experiences={experiences.filter((e) => e.visible !== false)}
       interestProjects={interestProjects}
       techStats={extractTechStats(getAllProjects())}
     />

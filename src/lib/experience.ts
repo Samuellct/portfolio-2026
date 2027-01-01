@@ -6,6 +6,7 @@ export interface ExperienceEntry {
   id: string
   // 1: shown as a card, 2: in the "other work experience" disclosure
   level: 1 | 2
+  visible?: boolean // default: true; false hides the entry from the page
   // Student jobs are grouped under their own heading inside the disclosure
   student?: boolean
   role: BilingualText
@@ -21,6 +22,7 @@ export const experiences: ExperienceEntry[] = [
   {
     id: 'cnp',
     level: 1,
+    visible: false,
     role: { fr: 'Data Analyst', en: 'Data Analyst' },
     organisation: 'CNP Assurances',
     place: 'Angers',
@@ -33,6 +35,7 @@ export const experiences: ExperienceEntry[] = [
   {
     id: 'teaching',
     level: 1,
+    visible: false,
     role: { fr: 'Enseignant contractuel en physique-chimie', en: 'Contract teacher, physics and chemistry' },
     organisation: "Académie d'Orléans-Tours",
     period: { fr: 'Septembre - novembre 2025', en: 'September - November 2025' },
